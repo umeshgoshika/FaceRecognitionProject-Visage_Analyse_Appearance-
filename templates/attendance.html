@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance Records</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Reset default browser styles */
+    *, *:before, *:after {
+      box-sizing: border-box;
+    }
+    body, h1, form, table {
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f7f6;
+      color: #333;
+      padding: 20px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    header {
+      background-color: #4CAF50;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    .filter-form {
+      padding: 20px;
+      background: #f9f9f9;
+      border-bottom: 1px solid #ddd;
+    }
+    .filter-form form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 15px;
+    }
+    .filter-form .form-group {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 200px;
+      min-width: 150px;
+    }
+    .filter-form label {
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .filter-form input[type="date"] {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .filter-form button {
+      padding: 10px 20px;
+      background-color: #4CAF50;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .filter-form button:hover {
+      background-color: #45a049;
+    }
+    .table-section {
+      padding: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 auto;
+    }
+    thead {
+      background-color: #4CAF50;
+      color: #fff;
+    }
+    thead th {
+      padding: 12px;
+      text-align: left;
+    }
+    tbody td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+    tbody tr:hover {
+      background-color: #e9e9e9;
+    }
+    @media (max-width: 600px) {
+      .filter-form form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-form .form-group {
+        flex: 1 1 100%;
+      }
+      .filter-form button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Attendance Records</h1>
+    </header>
+    <section class="filter-form">
+      <form method="get" action="/attendance">
+        <div class="form-group">
+          <label for="from">From Date:</label>
+          <input type="date" id="from" name="from" value="{{ from_date }}">
+        </div>
+        <div class="form-group">
+          <label for="to">To Date:</label>
+          <input type="date" id="to" name="to" value="{{ to_date }}">
+        </div>
+        <button type="submit">Filter</button>
+      </form>
+    </section>
+    <section class="table-section">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>ID</th>
+            <th>Login Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in records %}
+          <tr>
+            <td>{{ record.name }}</td>
+            <td>{{ record.id }}</td>
+            <td>{{ record.current_time }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="2" style="text-align: center;">No records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Camera Attendance</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f0f2f5;
+      color: #333;
+    }
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+    .right-panel, .left-panel {
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .right-panel {
+      flex: 2;
+      text-align: center;
+      background-color: #fff;
+    }
+    .left-panel {
+      flex: 1;
+      background-color: #fff;
+      border-right: 2px solid #e0e0e0;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.8em;
+      color: #007bff;
+    }
+    #currentTime {
+      font-size: 1em;
+      color: #555;
+      margin-top: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    table thead {
+      background-color: #007bff;
+      color: #fff;
+    }
+    table th, table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    table tbody tr:hover {
+      background-color: #f9f9f9;
+    }
+    .nav-links {
+      margin-top: 20px;
+    }
+    .nav-links a {
+      display: inline-block;
+      margin-right: 10px;
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: background-color 0.3s ease;
+    }
+    .nav-links a:hover {
+      background-color: #0056b3;
+    }
+    img {
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Right Panel: Live Video Feed -->
+    <div class="right-panel">
+      <h2>Live Camera Feed</h2>
+      <div id="currentTime"></div>
+      <img src="{{ url_for('video_feed') }}" style="width: 100%; max-width:800px;">
+      <p>Registered faces detected will have their attendance logged automatically.</p>
+    </div>
+    <!-- Left Panel: Attendance Records -->
+    <div class="left-panel">
+      <h2>Last 10 Attendance</h2>
+      <table id="attendance-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in attendance_records %}
+          <tr>
+            <td>{{ record.Name }}</td>
+            <td>{{ record.Time }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="nav-links">
+        <a href="{{ url_for('register') }}">Register a new face</a>
+        <a href="{{ url_for('attendance') }}">View All Attendance</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript to update current timestamp -->
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const options = {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+      };
+      document.getElementById('currentTime').textContent = now.toLocaleString('en-US', options);
+    }
+    setInterval(updateTime, 1000);
+    updateTime(); // initial call
+
+    // JavaScript to update attendance table every 3 seconds
+    function fetchAttendance() {
+      fetch('{{ url_for("attendance_data") }}')
+        .then(response => response.json())
+        .then(data => {
+          let tbody = document.querySelector("#attendance-table tbody");
+          tbody.innerHTML = ""; // Clear current table rows
+          data.forEach(record => {
+            let tr = document.createElement("tr");
+            let tdName = document.createElement("td");
+            tdName.textContent = record.Name;
+            let tdTime = document.createElement("td");
+            tdTime.textContent = record.Time;
+            tr.appendChild(tdName);
+            tr.appendChild(tdTime);
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => console.error("Error fetching attendance data:", err));
+    }
+
+    // Poll every 3 seconds (3000 ms)
+    setInterval(fetchAttendance, 3000);
+  </script>
+</body>
+</html>
